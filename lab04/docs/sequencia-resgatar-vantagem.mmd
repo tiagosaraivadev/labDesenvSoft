@@ -12,6 +12,7 @@ sequenceDiagram
 
     A->>VC: POST /vantagens/{id}/resgatar
     VC->>RS: resgatar(alunoId, vantagemId)
+    Note over RS: @Transactional: tudo ou nada (versão otimista no saldo)
     RS->>AR: findById(alunoId)
     RS->>VR: findById(vantagemId)
     RS->>Al: resgatarVantagem(vantagem)
@@ -25,9 +26,9 @@ sequenceDiagram
         Al-->>RS: Resgate
         RS->>AR: save(aluno)
         RS->>RR: save(resgate)
-        RS->>N: notificarCupomResgate(resgate)
-        N-->>A: e-mail com cupom (simulado em log)
+        RS->>N: notificarCupomResgate(resgate) após o commit
+        N-->>A: e-mail com cupom (SMTP ou log)
         RS->>N: notificarParceiro(resgate)
-        N-->>Em: e-mail com código para conferência (simulado em log)
+        N-->>Em: e-mail com código para conferência (SMTP ou log)
         VC-->>A: redirect /extrato
     end

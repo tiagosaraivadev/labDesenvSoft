@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Erro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav th:replace="~{fragments/layout :: nav}"></nav>
+
+    <h1>Não foi possível concluir</h1>
+    <p style="color: #b00020;" th:text="${mensagem}"></p>
+    <a class="btn" href="/">Voltar ao início</a>
+</body>
+</html>

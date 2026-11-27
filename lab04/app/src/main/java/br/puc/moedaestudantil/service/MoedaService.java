@@ -3,10 +3,12 @@ package br.puc.moedaestudantil.service;
 import br.puc.moedaestudantil.model.Aluno;
 import br.puc.moedaestudantil.model.EnvioMoeda;
 import br.puc.moedaestudantil.model.Professor;
+import br.puc.moedaestudantil.model.RecursoNaoEncontradoException;
 import br.puc.moedaestudantil.repository.AlunoRepository;
 import br.puc.moedaestudantil.repository.EnvioMoedaRepository;
 import br.puc.moedaestudantil.repository.ProfessorRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Orquestra o envio de moedas: busca as entidades, delega a regra de negócio para
@@ -29,9 +31,12 @@ public class MoedaService {
         this.notificacaoEmailService = notificacaoEmailService;
     }
 
+    @Transactional
     public EnvioMoeda enviar(Long professorId, Long alunoId, int quantidade, String motivo) {
-        Professor professor = professorRepository.findById(professorId).orElseThrow();
-        Aluno aluno = alunoRepository.findById(alunoId).orElseThrow();
+        Professor professor = professorRepository.findById(professorId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Professor não encontrado."));
+        Aluno aluno = alunoRepository.findById(alunoId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
 
         EnvioMoeda envio = professor.enviarMoedas(aluno, quantidade, motivo);
 
@@ -39,7 +44,8 @@ public class MoedaService {
         alunoRepository.save(aluno);
         envio = envioMoedaRepository.save(envio);
 
-        notificacaoEmailService.notificarRecebimentoMoeda(envio);
+        EnvioMoeda salvo = envio;
+        AposCommit.executar(() -> notificacaoEmailService.notificarRecebimentoMoeda(salvo));
         return envio;
     }
 }

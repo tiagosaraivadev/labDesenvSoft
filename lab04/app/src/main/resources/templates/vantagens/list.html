@@ -10,7 +10,7 @@
 
     <h1>Vantagens</h1>
     <p th:if="${erro}" style="color: #b00020;" th:text="${erro}"></p>
-    <a class="btn" href="/vantagens/novo">+ Nova Vantagem</a>
+    <a class="btn" th:if="${usuarioTipo == 'EMPRESA'}" href="/vantagens/novo">+ Nova Vantagem</a>
 
     <table>
         <thead>
@@ -32,12 +32,14 @@
                           th:data-custo="${vantagem.custoEmMoedas}">
                         <button type="submit">Resgatar</button>
                     </form>
-                    <a th:href="@{/vantagens/{id}/editar(id=${vantagem.id})}">Editar</a>
-                    &nbsp;
-                    <form th:action="@{/vantagens/{id}/excluir(id=${vantagem.id})}" method="post"
-                          onsubmit="return confirm('Excluir esta vantagem?');">
-                        <button type="submit">Excluir</button>
-                    </form>
+                    <span th:if="${usuarioTipo == 'EMPRESA' and vantagem.empresaParceira != null and vantagem.empresaParceira.id == usuarioId}">
+                        <a th:href="@{/vantagens/{id}/editar(id=${vantagem.id})}">Editar</a>
+                        &nbsp;
+                        <form th:action="@{/vantagens/{id}/excluir(id=${vantagem.id})}" method="post"
+                              onsubmit="return confirm('Excluir esta vantagem?');">
+                            <button type="submit">Excluir</button>
+                        </form>
+                    </span>
                 </td>
             </tr>
         </tbody>

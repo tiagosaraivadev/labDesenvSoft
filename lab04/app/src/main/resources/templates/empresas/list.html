@@ -9,7 +9,7 @@
     <nav th:replace="~{fragments/layout :: nav}"></nav>
 
     <h1>Empresas Parceiras</h1>
-    <a class="btn" href="/empresas-parceiras/novo">+ Nova Empresa Parceira</a>
+    <p th:if="${erro}" style="color: #b00020;" th:text="${erro}"></p>
 
     <table>
         <thead>
@@ -28,12 +28,14 @@
                 <td th:text="${empresa.cnpj}"></td>
                 <td th:text="${empresa.nomeFantasia}"></td>
                 <td class="acoes">
-                    <a th:href="@{/empresas-parceiras/{id}/editar(id=${empresa.id})}">Editar</a>
-                    &nbsp;
-                    <form th:action="@{/empresas-parceiras/{id}/excluir(id=${empresa.id})}" method="post"
-                          onsubmit="return confirm('Excluir esta empresa parceira?');">
-                        <button type="submit">Excluir</button>
-                    </form>
+                    <span th:if="${usuarioTipo == 'EMPRESA' and usuarioId == empresa.id}">
+                        <a th:href="@{/empresas-parceiras/{id}/editar(id=${empresa.id})}">Editar</a>
+                        &nbsp;
+                        <form th:action="@{/empresas-parceiras/{id}/excluir(id=${empresa.id})}" method="post"
+                              onsubmit="return confirm('Excluir esta empresa parceira?');">
+                            <button type="submit">Excluir</button>
+                        </form>
+                    </span>
                 </td>
             </tr>
         </tbody>

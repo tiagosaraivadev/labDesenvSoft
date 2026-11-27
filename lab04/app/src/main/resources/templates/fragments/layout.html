@@ -12,6 +12,10 @@
         <span th:if="${logado}">
             &nbsp;|&nbsp;
             <a href="/extrato">Extrato</a>
+            <span th:if="${usuarioTipo == 'EMPRESA'}">
+                &nbsp;|&nbsp;
+                <a href="/resgates">Resgates</a>
+            </span>
             <span th:if="${usuarioTipo == 'PROFESSOR'}">
                 &nbsp;|&nbsp;
                 <a href="/moedas/enviar">Enviar Moedas</a>

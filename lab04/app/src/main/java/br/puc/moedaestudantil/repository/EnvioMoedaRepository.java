@@ -10,5 +10,7 @@ public interface EnvioMoedaRepository extends JpaRepository<EnvioMoeda, Long> {
 
     List<EnvioMoeda> findByAluno(Aluno aluno);
 
+    boolean existsByAluno(Aluno aluno);
+
     List<EnvioMoeda> findByProfessor(Professor professor);
 }

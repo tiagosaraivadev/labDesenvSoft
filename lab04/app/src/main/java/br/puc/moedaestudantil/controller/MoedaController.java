@@ -1,6 +1,7 @@
 package br.puc.moedaestudantil.controller;
 
 import br.puc.moedaestudantil.auth.Sessao;
+import br.puc.moedaestudantil.model.RecursoNaoEncontradoException;
 import br.puc.moedaestudantil.model.SaldoInsuficienteException;
 import br.puc.moedaestudantil.service.AlunoService;
 import br.puc.moedaestudantil.service.MoedaService;
@@ -50,7 +51,7 @@ public class MoedaController {
         try {
             moedaService.enviar(professorId, alunoId, quantidade, motivo);
             return "redirect:/extrato";
-        } catch (SaldoInsuficienteException | IllegalArgumentException e) {
+        } catch (SaldoInsuficienteException | IllegalArgumentException | RecursoNaoEncontradoException e) {
             model.addAttribute("erro", e.getMessage());
             model.addAttribute("professor", professorService.buscarPorId(professorId));
             model.addAttribute("alunos", alunoService.listarTodos());

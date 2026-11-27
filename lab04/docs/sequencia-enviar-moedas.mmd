@@ -12,6 +12,7 @@ sequenceDiagram
 
     P->>MC: POST /moedas/enviar (alunoId, quantidade, motivo)
     MC->>MS: enviar(professorId, alunoId, quantidade, motivo)
+    Note over MS: @Transactional: tudo ou nada (versão otimista no saldo)
     MS->>PR: findById(professorId)
     MS->>AR: findById(alunoId)
     MS->>Prof: enviarMoedas(aluno, quantidade, motivo)
@@ -26,7 +27,7 @@ sequenceDiagram
         MS->>PR: save(professor)
         MS->>AR: save(aluno)
         MS->>ER: save(envio)
-        MS->>N: notificarRecebimentoMoeda(envio)
-        N-->>Al: e-mail de recebimento (simulado em log)
+        MS->>N: notificarRecebimentoMoeda(envio) após o commit
+        N-->>Al: e-mail de recebimento (SMTP ou log)
         MC-->>P: redirect /extrato
     end

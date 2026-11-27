@@ -48,6 +48,8 @@ class CustoVantagemTest {
         e.setLogin(login);
         e.setSenha("abc123");
         e.setCnpj("cnpj-" + login);
+        e.setNomeFantasia("Fantasia");
+        e.setEmail("empresa@x.com");
         return empresaService.cadastrar(e);
     }
 

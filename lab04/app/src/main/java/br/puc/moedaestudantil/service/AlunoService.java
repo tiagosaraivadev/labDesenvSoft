@@ -1,6 +1,7 @@
 package br.puc.moedaestudantil.service;
 
 import br.puc.moedaestudantil.model.Aluno;
+import br.puc.moedaestudantil.model.OperacaoNaoPermitidaException;
 import br.puc.moedaestudantil.model.Transacao;
 import br.puc.moedaestudantil.repository.AlunoRepository;
 import br.puc.moedaestudantil.repository.EnvioMoedaRepository;
@@ -52,6 +53,7 @@ public class AlunoService {
     }
 
     public Aluno cadastrar(Aluno aluno) {
+        CamposObrigatorios.validarAluno(aluno, true);
         unicidadeCadastroService.validarAluno(aluno, null);
         aluno.setId(null);
         // Saldo nunca vem do formulário de cadastro — só muda via enviarMoedas()/
@@ -63,6 +65,7 @@ public class AlunoService {
 
     public Aluno atualizar(Long id, Aluno dadosForm) {
         Aluno existente = alunoRepository.findById(id).orElseThrow();
+        CamposObrigatorios.validarAluno(dadosForm, false);
         unicidadeCadastroService.validarAluno(dadosForm, id);
         existente.setNome(dadosForm.getNome());
         existente.setLogin(dadosForm.getLogin());
@@ -80,6 +83,11 @@ public class AlunoService {
     }
 
     public void excluir(Long id) {
+        Aluno aluno = alunoRepository.findById(id).orElseThrow();
+        if (envioMoedaRepository.existsByAluno(aluno) || resgateRepository.existsByAluno(aluno)) {
+            throw new OperacaoNaoPermitidaException(
+                    "Não é possível excluir o cadastro: há moedas recebidas ou vantagens resgatadas no extrato.");
+        }
         alunoRepository.deleteById(id);
     }
 }

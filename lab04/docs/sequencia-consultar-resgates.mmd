@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    actor E as Empresa Parceira
+    participant AI as AuthInterceptor
+    participant RC as ResgateController
+    participant CS as ConsultaResgatesService
+    participant RR as ResgateRepository
+
+    E->>AI: GET /resgates (codigo opcional)
+    AI->>RC: listar(codigo)
+    alt sessão não é de empresa
+        RC-->>E: redirect /vantagens
+    else empresa autenticada
+        RC->>CS: listarDaEmpresa(empresaId, codigo)
+        CS->>RR: findByVantagemEmpresaParceiraOrderByDataDescIdDesc(empresa)
+        RR-->>CS: resgates das vantagens da empresa
+        CS->>CS: filtra pelo trecho do código (se informado)
+        CS-->>RC: lista de resgates
+        RC-->>E: resgates/list.html (data, cupom, aluno, vantagem)
+    end

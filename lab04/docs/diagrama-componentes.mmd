@@ -11,6 +11,7 @@ flowchart TB
         CtrlVantagem["«component»<br/>VantagemController"]
         CtrlMoeda["«component»<br/>MoedaController"]
         CtrlExtrato["«component»<br/>ExtratoController"]
+        CtrlResgates["«component»<br/>ResgateController"]
     end
 
     subgraph Dominio["Camada de Domínio (Model + Services)"]
@@ -21,6 +22,7 @@ flowchart TB
         ProfSrv["«component»<br/>ProfessorService"]
         MoedaSrv["«component»<br/>MoedaService"]
         ResgateSrv["«component»<br/>ResgateService"]
+        ConsultaSrv["«component»<br/>ConsultaResgatesService"]
         NotifSrv["«component»<br/>NotificacaoEmailService"]
     end
 
@@ -30,6 +32,7 @@ flowchart TB
 
     BD[("H2 (arquivo)")]
     Log(["Log da aplicação<br/>(e-mail simulado)"])
+    SMTP(["Servidor SMTP<br/>(opcional, via variáveis de ambiente)"])
 
     Telas --> Auth
     Telas --> CtrlAluno
@@ -37,6 +40,7 @@ flowchart TB
     Telas --> CtrlVantagem
     Telas --> CtrlMoeda
     Telas --> CtrlExtrato
+    Telas --> CtrlResgates
 
     Auth --> AuthSrv
     CtrlAluno --> AlunoSrv
@@ -45,6 +49,8 @@ flowchart TB
     CtrlVantagem --> ResgateSrv
     CtrlMoeda --> MoedaSrv
     CtrlMoeda --> ProfSrv
+    CtrlResgates --> ConsultaSrv
+    ConsultaSrv --> Repos
     CtrlExtrato --> AlunoSrv
     CtrlExtrato --> ProfSrv
 
@@ -60,3 +66,4 @@ flowchart TB
 
     Repos --> BD
     NotifSrv --> Log
+    NotifSrv -.-> SMTP

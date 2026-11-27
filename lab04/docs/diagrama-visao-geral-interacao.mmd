@@ -16,12 +16,15 @@ flowchart TD
     d5 -- "ver extrato" --> ref4
     d5 -- "resgatar vantagem" --> ref5["<b>ref</b><br/>sd Resgatar Vantagem"]
 
-    d3 -- "Empresa Parceira" --> ref6["<b>ref</b><br/>sd Cadastrar Vantagem"]
+    d3 -- "Empresa Parceira" --> d6{{"Ação da empresa"}}
+    d6 -- "cadastrar vantagem" --> ref6["<b>ref</b><br/>sd Cadastrar Vantagem"]
+    d6 -- "conferir resgates" --> ref8["<b>ref</b><br/>sd Consultar Resgates"]
 
     ref3 --> fim1((("fim")))
     ref4 --> fim1
     ref5 --> fim1
     ref6 --> fim1
+    ref8 --> fim1
 
     agenda(("início de semestre")) --> ref7["<b>ref</b><br/>sd Crédito Semestral"]
     ref7 --> fim2((("fim")))

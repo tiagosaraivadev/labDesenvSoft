@@ -4,7 +4,8 @@ Projeto da disciplina **Projeto de Software** (Engenharia de Software — PUC Mi
 Laboratório 4 (Release 2, continuação do Laboratório 3), Segundo Semestre/2026.
 
 > Entrega atual: **Lab04S01** — Diagramas de Sequência, Diagrama de Visão Geral de
-> Interação e implementação dos casos de uso restantes (crédito semestral dos professores).
+> Interação, implementação dos casos de uso restantes e correções de regras de negócio
+> identificadas na auditoria (ver [Lab04S01 — o que mudou](#lab04s01--o-que-mudou)).
 >
 > Base: o sistema entregue no Lab03S03 (ver `lab03/`). Os modelos do Lab03 (casos de uso,
 > classes, componentes, ER) foram mantidos em `docs/`.
@@ -44,8 +45,24 @@ essas moedas por vantagens (descontos, produtos) oferecidas por empresas parceir
   (história de usuário 7), antes só modelado — ver [Crédito semestral](#crédito-semestral).
 - **Diagramas de Sequência** (um por caso de uso) e **Diagrama de Visão Geral de
   Interação** — ver [Diagramas de Sequência](#diagramas-de-sequência).
-- **Testes automatizados** do crédito semestral
-  (`CreditoSemestralServiceTest`, `./mvnw.cmd test`).
+- **Casos de uso adicionados ao modelo:** *Consultar Resgates* (empresa confere o cupom) e
+  *Receber Crédito Semestral* (agendador), além de *Cadastrar-se* para a empresa parceira.
+- **Regras de negócio e robustez** (auditoria contra o enunciado):
+  - login único entre aluno, professor e empresa; CPF e e-mail únicos (aluno); CNPJ único (empresa);
+  - campos obrigatórios validados no servidor, com mensagem no formulário;
+  - custo da vantagem > 0 (antes, custo negativo creditava moedas no resgate);
+  - **autorização**: cada aluno/empresa só altera ou exclui o próprio cadastro; professor só
+    consulta alunos; só a empresa dona edita suas vantagens;
+  - exclusão com histórico (extrato/resgates) é bloqueada com mensagem, em vez de erro 500;
+  - ids inexistentes e parâmetros inválidos mostram mensagem/página de erro amigável;
+  - envio de moedas e resgate são **transacionais** (tudo ou nada) com controle otimista de
+    concorrência no saldo (`@Version`) — resgates simultâneos não gastam o mesmo saldo duas vezes —
+    e os e-mails só saem **após o commit**;
+  - a empresa parceira passou a ter **e-mail** (destino do aviso de resgate);
+  - **e-mail real via SMTP** (opcional) e tela **Resgates** para a empresa (`/resgates`).
+- **Testes automatizados** (58): crédito semestral, unicidade, campos obrigatórios, custo,
+  autorização, exclusão, entradas inválidas, transações/concorrência, e-mail e consulta de
+  resgates (`./mvnw.cmd test`).
 
 ## Atores
 
@@ -189,6 +206,7 @@ entidade e Repository (nomes de classes e métodos iguais aos do código).
 | Cadastrar Vantagem | [sequencia-cadastrar-vantagem](docs/sequencia-cadastrar-vantagem.png) |
 | Resgatar Vantagem | [sequencia-resgatar-vantagem](docs/sequencia-resgatar-vantagem.png) |
 | Crédito semestral | [sequencia-credito-semestral](docs/sequencia-credito-semestral.png) |
+| Consultar Resgates (empresa) | [sequencia-consultar-resgates](docs/sequencia-consultar-resgates.png) |
 
 "Notificar por E-mail" aparece dentro dos diagramas de Enviar Moedas e Resgatar Vantagem
 (é um caso de uso incluído por ambos, conforme o diagrama de casos de uso).
@@ -287,8 +305,9 @@ redirecionam para `/login` se ninguém estiver autenticado. **Cadastro de Aluno 
 Empresa Parceira continuam públicos** (é o próprio fluxo de entrada no sistema) — pequeno
 ajuste em relação ao diagrama de casos de uso da Sprint 1, que modelou "Cadastrar-se"
 incluindo "Autenticar-se" (logicamente não dá pra exigir login antes de existir conta).
-Não há controle de permissão por papel além disso (qualquer um dos 3 tipos logado acessa
-as mesmas telas) — o enunciado pede só "login necessário para os requisitos", não RBAC.
+**Autorização (Lab04S01):** cada aluno e cada empresa só edita/exclui o próprio cadastro; o
+professor apenas consulta a lista de alunos (para enviar moedas); a empresa não acessa dados
+de alunos e só ela edita as próprias vantagens; `/resgates` é exclusivo da empresa.
 
 ## Fluxo de moedas
 
@@ -307,18 +326,32 @@ jul–dez = `AAAA-2`). Roda na inicialização da aplicação e todo dia à meia
 semestre, mesmo com reinícios. Professores semeados já recebem as 1.000 moedas iniciais e
 apenas têm o semestre registrado.
 
+## E-mail real (SMTP opcional)
+
+Por padrão os e-mails são **simulados** (registrados no log). Para enviar de verdade, defina as
+variáveis de ambiente antes de subir a aplicação:
+
+```powershell
+$env:SPRING_MAIL_HOST="smtp.exemplo.com"; $env:SPRING_MAIL_PORT="587"
+$env:SPRING_MAIL_USERNAME="usuario"; $env:SPRING_MAIL_PASSWORD="senha"
+$env:MAIL_FROM="moeda@exemplo.com"   # remetente (opcional)
+# MAIL_AUTH=false se o servidor SMTP não exigir autenticação
+```
+
+Falha no SMTP é registrada no log e não desfaz o resgate/envio já confirmado.
+
 ## Resgate de vantagem
 
 Aluno logado resgata uma Vantagem na própria listagem (`/vantagens`, botão "Resgatar").
 `Aluno.resgatarVantagem(...)` valida saldo suficiente, debita e gera o código do cupom
 (`UUID`); o `ResgateService` persiste e aciona as notificações.
 
-## Notificações por e-mail (simuladas)
+## Notificações por e-mail
 
-Sem SMTP configurado neste protótipo: `NotificacaoEmailService` registra no **log da
-aplicação** o que seria enviado (destinatário, assunto, corpo) ao receber moeda e ao
-resgatar vantagem (e-mail pro aluno + pro parceiro). Trocar por envio real é só
-implementar a mesma interface com um `JavaMailSender`.
+`NotificacaoEmailService` envia o e-mail ao aluno ao receber moeda e ao resgatar vantagem
+(cupom), e à empresa parceira (código para conferência). Com SMTP configurado (ver
+[E-mail real](#e-mail-real-smtp-opcional)) o envio é real; sem SMTP, o conteúdo é registrado
+no **log da aplicação** (modo simulado). Os e-mails são disparados após o commit da transação.
 
 ## Credenciais de teste
 

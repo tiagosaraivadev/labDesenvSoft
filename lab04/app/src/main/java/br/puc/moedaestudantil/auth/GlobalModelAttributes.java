@@ -20,6 +20,7 @@ public class GlobalModelAttributes {
         if (logado) {
             model.addAttribute("usuarioNome", Sessao.getNome(session));
             model.addAttribute("usuarioTipo", Sessao.getTipo(session));
+            model.addAttribute("usuarioId", Sessao.getId(session));
         }
     }
 }

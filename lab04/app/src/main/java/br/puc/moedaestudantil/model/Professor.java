@@ -1,11 +1,13 @@
 package br.puc.moedaestudantil.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Version;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.security.crypto.bcrypt.BCrypt;
@@ -23,6 +25,12 @@ public class Professor {
     private String cpf;
     private String departamento;
     private int saldoMoedas;
+
+    // Controle otimista de concorrência: duas operações simultâneas sobre o mesmo saldo
+    // não conseguem ambas gravar (a segunda falha em vez de gastar o mesmo saldo duas vezes).
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version;
 
     private String semestreUltimoCredito;
 

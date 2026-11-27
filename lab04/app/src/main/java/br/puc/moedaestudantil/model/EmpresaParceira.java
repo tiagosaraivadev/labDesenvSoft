@@ -18,6 +18,7 @@ public class EmpresaParceira {
     private String senha;
     private String cnpj;
     private String nomeFantasia;
+    private String email;
 
     public boolean autenticar(String senha) {
         return this.senha != null && BCrypt.checkpw(senha, this.senha);
@@ -65,6 +66,14 @@ public class EmpresaParceira {
 
     public void setCnpj(String cnpj) {
         this.cnpj = cnpj;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getNomeFantasia() {

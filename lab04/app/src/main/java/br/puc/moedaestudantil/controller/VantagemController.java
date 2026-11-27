@@ -3,6 +3,8 @@ package br.puc.moedaestudantil.controller;
 import br.puc.moedaestudantil.auth.Sessao;
 import br.puc.moedaestudantil.model.CadastroInvalidoException;
 import br.puc.moedaestudantil.model.EmpresaParceira;
+import br.puc.moedaestudantil.model.OperacaoNaoPermitidaException;
+import br.puc.moedaestudantil.model.RecursoNaoEncontradoException;
 import br.puc.moedaestudantil.model.SaldoInsuficienteException;
 import br.puc.moedaestudantil.model.Vantagem;
 import br.puc.moedaestudantil.repository.EmpresaParceiraRepository;
@@ -40,7 +42,10 @@ public class VantagemController {
     }
 
     @GetMapping("/novo")
-    public String novoFormulario(Model model) {
+    public String novoFormulario(HttpServletRequest request, Model model) {
+        if (empresaLogada(request) == null) {
+            return "redirect:/vantagens";
+        }
         model.addAttribute("vantagem", new Vantagem());
         return "vantagens/form";
     }
@@ -88,10 +93,15 @@ public class VantagemController {
     }
 
     @PostMapping("/{id}/excluir")
-    public String excluir(@PathVariable Long id, HttpServletRequest request) {
+    public String excluir(@PathVariable Long id, HttpServletRequest request, Model model) {
         Vantagem vantagem = vantagemService.buscarPorId(id);
         if (pertenceAoLogado(vantagem, request)) {
-            vantagemService.excluir(id);
+            try {
+                vantagemService.excluir(id);
+            } catch (OperacaoNaoPermitidaException e) {
+                model.addAttribute("erro", e.getMessage());
+                return listar(request, model);
+            }
         }
         return "redirect:/vantagens";
     }
@@ -104,7 +114,7 @@ public class VantagemController {
         Long alunoId = Sessao.getId(request.getSession(false));
         try {
             resgateService.resgatar(alunoId, id);
-        } catch (SaldoInsuficienteException | IllegalArgumentException e) {
+        } catch (SaldoInsuficienteException | IllegalArgumentException | RecursoNaoEncontradoException e) {
             model.addAttribute("erro", e.getMessage());
             model.addAttribute("vantagens", vantagemService.listarTodas());
             model.addAttribute("podeResgatar", true);

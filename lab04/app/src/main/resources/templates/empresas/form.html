@@ -31,7 +31,10 @@
         <input type="text" id="cnpj" th:field="*{cnpj}" required>
 
         <label for="nomeFantasia">Nome Fantasia</label>
-        <input type="text" id="nomeFantasia" th:field="*{nomeFantasia}">
+        <input type="text" id="nomeFantasia" th:field="*{nomeFantasia}" required>
+
+        <label for="email">E-mail (recebe os avisos de resgate)</label>
+        <input type="email" id="email" th:field="*{email}" required>
 
         <button type="submit">Salvar</button>
         <a class="btn" href="/empresas-parceiras">Cancelar</a>

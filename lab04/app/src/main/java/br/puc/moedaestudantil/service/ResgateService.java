@@ -2,11 +2,13 @@ package br.puc.moedaestudantil.service;
 
 import br.puc.moedaestudantil.model.Aluno;
 import br.puc.moedaestudantil.model.Resgate;
+import br.puc.moedaestudantil.model.RecursoNaoEncontradoException;
 import br.puc.moedaestudantil.model.Vantagem;
 import br.puc.moedaestudantil.repository.AlunoRepository;
 import br.puc.moedaestudantil.repository.ResgateRepository;
 import br.puc.moedaestudantil.repository.VantagemRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Orquestra o resgate de vantagem: busca as entidades, delega a regra de negócio para
@@ -28,17 +30,23 @@ public class ResgateService {
         this.notificacaoEmailService = notificacaoEmailService;
     }
 
+    @Transactional
     public Resgate resgatar(Long alunoId, Long vantagemId) {
-        Aluno aluno = alunoRepository.findById(alunoId).orElseThrow();
-        Vantagem vantagem = vantagemRepository.findById(vantagemId).orElseThrow();
+        Aluno aluno = alunoRepository.findById(alunoId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
+        Vantagem vantagem = vantagemRepository.findById(vantagemId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Vantagem não encontrada."));
 
         Resgate resgate = aluno.resgatarVantagem(vantagem);
 
         alunoRepository.save(aluno);
         resgate = resgateRepository.save(resgate);
 
-        notificacaoEmailService.notificarCupomResgate(resgate);
-        notificacaoEmailService.notificarParceiro(resgate);
+        Resgate salvo = resgate;
+        AposCommit.executar(() -> {
+            notificacaoEmailService.notificarCupomResgate(salvo);
+            notificacaoEmailService.notificarParceiro(salvo);
+        });
         return resgate;
     }
 }

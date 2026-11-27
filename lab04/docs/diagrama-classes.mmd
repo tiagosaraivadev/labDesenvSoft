@@ -39,6 +39,7 @@ classDiagram
         -senha: String
         -cnpj: String
         -nomeFantasia: String
+        -email: String
         +autenticar(senha: String) boolean
         +cadastrarVantagem(vantagem: Vantagem) void
     }
@@ -76,6 +77,18 @@ classDiagram
     }
 
     class SaldoInsuficienteException {
+        <<exception>>
+    }
+
+    class CadastroInvalidoException {
+        <<exception>>
+    }
+
+    class OperacaoNaoPermitidaException {
+        <<exception>>
+    }
+
+    class RecursoNaoEncontradoException {
         <<exception>>
     }
 

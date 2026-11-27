@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import br.puc.moedaestudantil.model.Aluno;
 import br.puc.moedaestudantil.model.CadastroInvalidoException;
 import br.puc.moedaestudantil.model.EmpresaParceira;
+import br.puc.moedaestudantil.repository.InstituicaoRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -30,13 +31,20 @@ class UnicidadeCadastroTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private InstituicaoRepository instituicaoRepository;
+
     private Aluno aluno(String login, String cpf, String email) {
         Aluno a = new Aluno();
         a.setNome("Aluno " + login);
         a.setLogin(login);
         a.setSenha("abc123");
         a.setCpf(cpf);
+        a.setRg("rg");
+        a.setEndereco("Rua A");
         a.setEmail(email);
+        a.setCurso("ES");
+        a.setInstituicao(instituicaoRepository.findAll().get(0));
         return a;
     }
 
@@ -46,6 +54,8 @@ class UnicidadeCadastroTest {
         e.setLogin(login);
         e.setSenha("abc123");
         e.setCnpj(cnpj);
+        e.setNomeFantasia("Fantasia");
+        e.setEmail("empresa@x.com");
         return e;
     }
 
@@ -109,7 +119,7 @@ class UnicidadeCadastroTest {
 
     @Test
     void telaDeCadastroMostraErroEMantemNoFormulario() throws Exception {
-        String ok = "nome=A&login=u-web1&senha=abc123&cpf=cpf-u8&rg=1&endereco=r&email=u8@x.com&curso=ES";
+        String ok = "nome=A&login=u-web1&senha=abc123&cpf=cpf-u8&rg=1&endereco=r&email=u8@x.com&curso=ES&instituicaoId=1";
         mockMvc.perform(post("/alunos").contentType("application/x-www-form-urlencoded").content(ok))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
 
@@ -120,7 +130,7 @@ class UnicidadeCadastroTest {
 
     @Test
     void telaDeCadastroDeEmpresaMostraErroDeCnpj() throws Exception {
-        String base = "nome=E&senha=abc123&nomeFantasia=F&cnpj=cnpj-u9";
+        String base = "nome=E&senha=abc123&email=e@x.com&nomeFantasia=F&cnpj=cnpj-u9";
         mockMvc.perform(post("/empresas-parceiras").contentType("application/x-www-form-urlencoded")
                 .content(base + "&login=u-web2")).andExpect(status().is3xxRedirection());
 

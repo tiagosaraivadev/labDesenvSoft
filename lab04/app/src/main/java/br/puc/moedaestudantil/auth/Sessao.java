@@ -44,6 +44,11 @@ public final class Sessao {
         return session == null ? null : (Long) session.getAttribute(ATTR_ID);
     }
 
+    /** Verdadeiro se a sessão é do usuário do tipo informado e com exatamente este id. */
+    public static boolean ehDono(HttpSession session, String tipo, Long id) {
+        return id != null && tipo.equals(getTipo(session)) && id.equals(getId(session));
+    }
+
     public static String getNome(HttpSession session) {
         return session == null ? null : (String) session.getAttribute(ATTR_NOME);
     }
