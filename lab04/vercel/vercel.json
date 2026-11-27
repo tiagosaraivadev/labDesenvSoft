@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "mkdir -p public && echo 'proxy para o Render' > public/_proxy.txt",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "https://moeda-estudantil.onrender.com/$1" }
+  ]
+}

@@ -1,0 +1,47 @@
+# Blueprint do Render: cria o banco PostgreSQL e o serviço web (Docker) do Lab04S02.
+# Uso: Render Dashboard > New > Blueprint > selecionar este repositório.
+# O Render acompanha a master (versão final do monorepo); troque a branch para publicar outra.
+databases:
+  - name: moeda-estudantil-db
+    databaseName: moedaestudantil
+    user: moeda
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: moeda-estudantil
+    runtime: docker
+    region: oregon
+    plan: free
+    branch: master
+    rootDir: lab04/app
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: moeda-estudantil-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: moeda-estudantil-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: moeda-estudantil-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: moeda-estudantil-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: moeda-estudantil-db
+          property: password
+      # Senha inicial dos professores pré-cadastrados (vazio = 123456, apenas para teste).
+      - key: SEED_PROFESSOR_PASSWORD
+        sync: false

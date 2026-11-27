@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Resgates</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav th:replace="~{fragments/layout :: nav}"></nav>
+
+    <h1>Resgates das minhas vantagens</h1>
+
+    <form method="get" th:action="@{/resgates}">
+        <label for="codigo">Conferir código do cupom</label>
+        <input type="text" id="codigo" name="codigo" th:value="${codigo}" placeholder="ex.: 7F54C5DA">
+        <button type="submit">Buscar</button>
+        <a class="btn" th:if="${codigo != null and !codigo.isBlank()}" href="/resgates">Limpar</a>
+    </form>
+
+    <p th:if="${resgates.isEmpty()}">Nenhum resgate encontrado.</p>
+
+    <table th:unless="${resgates.isEmpty()}">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Código do cupom</th>
+                <th>Aluno</th>
+                <th>Vantagem</th>
+                <th>Valor (moedas)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="resgate : ${resgates}">
+                <td th:text="${resgate.data}"></td>
+                <td th:text="${resgate.codigoCupom}"></td>
+                <td th:text="${resgate.aluno.nome}"></td>
+                <td th:text="${resgate.vantagem.descricao}"></td>
+                <td th:text="${resgate.valorEmMoedas}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

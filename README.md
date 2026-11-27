@@ -1,67 +1,51 @@
-# Portfólio Profissional — Tiago Saraiva
+# Projeto de Software — PUC Minas (Engenharia de Software)
 
-Website de portfólio profissional desenvolvido para a disciplina **Projeto de Software**
-(Engenharia de Software — PUC Minas), Laboratório 1, Segundo Semestre/2026.
+Repositório da disciplina **Projeto de Software** (Profa. Milena Menezes Adão), 2º semestre/2026,
+organizado como *monorepo*: cada laboratório fica em uma pasta, e a `master` guarda a **versão
+final** de todos eles.
 
-> Projeto em desenvolvimento — entrega atual: **Lab01S03** (hospedagem e finalização).
+## Mapa do repositório
 
-## Site publicado
+| Pasta | Laboratório | O que é | Tecnologias |
+| --- | --- | --- | --- |
+| [`lab01/`](lab01) | Laboratório 1 | Portfólio profissional (site estático) | HTML, CSS, JavaScript, EmailJS |
+| [`lab02/`](lab02) | Laboratório 2 | Modelagem inicial (casos de uso e classes) | UML / Mermaid |
+| [`lab03/`](lab03) | Laboratório 3 | **Sistema de Moeda Estudantil** — versão da Release 1 | Java 17, Spring Boot, Thymeleaf, JPA, H2 |
+| [`lab04/`](lab04) | Laboratório 4 | **Sistema de Moeda Estudantil** — Release 2 (versão mais recente) | + PostgreSQL, Docker, Render, Vercel |
 
-🔗 **[tiagosaraivadev.github.io/portfolio](https://tiagosaraivadev.github.io/portfolio/)** (GitHub Pages)
+> O sistema que deve ser avaliado é o de **[`lab04/`](lab04)** (contém tudo o que o `lab03/` tem,
+> mais as correções, diagramas de sequência/implantação e o deploy). Comece pelo
+> [README do lab04](lab04/README.md).
 
-## Sobre o projeto
+Cada pasta tem o seu próprio README, os diagramas em `docs/` e o enunciado em `docs/enunciado.pdf`.
 
-O site apresenta minha trajetória, habilidades, projetos e formas de contato, organizados em
-quatro seções acessadas por um menu de navegação. Todo o conteúdo (nav, textos, timelines de
-Projetos/Experiências e formulário) tem toggle **PT/EN** no cabeçalho, disponível nas 4 páginas:
+## Sistema de Moeda Estudantil (lab04)
 
-- **Sobre Mim** — apresentação profissional, formação e objetivos.
-- **Projetos** — linha do tempo de projetos, do mais recente ao mais antigo.
-- **Experiências** — trajetória profissional, do vínculo mais recente ao mais antigo.
-- **Contato** — ícones para e-mail/LinkedIn/GitHub e formulário de contato funcional.
+Professores distribuem moedas virtuais a alunos como reconhecimento; os alunos trocam as moedas por
+vantagens oferecidas por empresas parceiras, com notificação por e-mail e cupom de resgate.
 
-## Wireframes
+- **Arquitetura:** MVC — Controller → Service → Repository (Spring Data JPA) → banco.
+- **Modelagem:** casos de uso, histórias de usuário, classes, componentes, ER, sequência,
+  visão geral de interação e implantação (em [`lab04/docs`](lab04/docs)).
+- **Testes:** 62 testes automatizados, incluindo um em PostgreSQL real.
+- **Execução local:** `cd lab04/app` e `.\mvnw.cmd spring-boot:run` (só precisa de JDK 17+).
+- **Nuvem:** Render (aplicação + PostgreSQL) com Vercel como porta de entrada — ver
+  [Implantação na nuvem](lab04/README.md#implantação-na-nuvem-lab04s02).
 
-Wireframes de média fidelidade das 4 seções, em escala de cinza (foco em estrutura e
-navegação, não no visual final):
+## Histórico das entregas (branches)
 
-| Sobre Mim                                          | Projetos                                            |
-| --------------------------------------------------- | ---------------------------------------------------- |
-| ![Sobre Mim](assets/wireframes/sobre-mim.png)      | ![Projetos](assets/wireframes/projetos.png)         |
+A `master` é o estado final. O histórico de cada sprint continua disponível nas branches abaixo
+(cada uma parte da anterior):
 
-| Experiências                                              | Contato                                          |
-| ------------------------------------------------------------ | --------------------------------------------------- |
-| ![Experiências](assets/wireframes/experiencias.png)        | ![Contato](assets/wireframes/contato.png)          |
+| Laboratório | Sprints |
+| --- | --- |
+| Lab 1 | `lab/01/s01` · `lab/01/s02` · `lab/01/s03` |
+| Lab 2 | `lab/02/s01` · `lab/02/s02` |
+| Lab 3 | `lab/03/s01` · `lab/03/s02` · `lab/03/s03` |
+| Lab 4 | `lab/04/s01` · `lab/04/s02` |
 
-**Comportamento responsivo (menu mobile):**
+## Outros arquivos da raiz
 
-![Menu mobile](assets/wireframes/mobile.png)
-
-## Estrutura Inicial
-
-Navegação e layout principal (cabeçalho, rodapé, área de conteúdo) implementados e
-funcionando nas 4 páginas, com conteúdo real: bio e experiências profissionais reais, e 7
-projetos reais do GitHub (com screenshot real dos que têm front-end, e ilustração nos que
-não têm). As timelines de Projetos e Experiências são renderizadas dinamicamente via
-JavaScript a partir de um array de dados bilíngue (PT/EN) em `js/main.js`.
-
-| Sobre Mim                                      | Projetos                                         |
-| ---------------------------------------------- | ------------------------------------------------ |
-| ![Sobre Mim](assets/img/screenshots/sobre.png) | ![Projetos](assets/img/screenshots/projetos.png) |
-
-| Experiências                                             | Contato                                        |
-| -------------------------------------------------------- | ---------------------------------------------- |
-| ![Experiências](assets/img/screenshots/experiencias.png) | ![Contato](assets/img/screenshots/contato.png) |
-
-## Tecnologias utilizadas
-
-- **HTML5** — estrutura semântica das páginas.
-- **CSS3** — estilização, layout responsivo (Flexbox/Grid), variáveis de tema.
-- **JavaScript (Vanilla)** — navegação (menu mobile, link ativo), sistema de tradução PT/EN
-  em todo o site (dicionário + atributos `data-i18n`), renderização dinâmica das timelines
-  (Projetos/Experiências) e validação do formulário.
-- **[EmailJS](https://www.emailjs.com/)** — envio do formulário de contato direto do
-  navegador, sem back-end (carregado via CDN em `contato.html`).
-
-Nenhum framework/build tool é necessário — o site é HTML/CSS/JS estático puro, o que também
-simplifica o deploy gratuito em serviços como GitHub Pages, Vercel ou Render.
+- [`render.yaml`](render.yaml) — Blueprint do Render (banco + serviço web do lab04).
+- [`.github/workflows/pages.yml`](.github/workflows/pages.yml) — publica o portfólio (`lab01/`) no GitHub Pages.
+- Portfólio publicado: https://tiagosaraivadev.github.io/labDesenvSoft/
