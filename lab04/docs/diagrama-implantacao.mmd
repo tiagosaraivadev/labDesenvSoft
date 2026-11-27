@@ -1,0 +1,35 @@
+%%{init: {"flowchart": {"nodeSpacing": 40, "rankSpacing": 70}} }%%
+flowchart LR
+    subgraph USR["«device»<br/>Computador / celular do usuário"]
+        NAV["«execution environment»<br/>Navegador web"]
+    end
+
+    subgraph VERCEL["«cloud node»<br/>Vercel (Edge Network)"]
+        PROXY["«artifact»<br/>vercel.json<br/>(rewrite: /* → Render)"]
+    end
+
+    subgraph RENDER["«cloud node»<br/>Render (região Oregon)"]
+        subgraph WS["«execution environment»<br/>Web Service — contêiner Docker (plano free)"]
+            subgraph JVM["«execution environment»<br/>JRE 17 + Tomcat embutido"]
+                JAR["«artifact»<br/>moeda-estudantil.jar<br/>Spring Boot · MVC · Thymeleaf · Spring Data JPA<br/>perfil: prod"]
+            end
+        end
+        subgraph DBN["«database server»<br/>Render PostgreSQL (plano free)"]
+            SCHEMA[("«artifact»<br/>esquema moedaestudantil<br/>(gerado pelo Hibernate)")]
+        end
+    end
+
+    subgraph GH["«cloud node»<br/>GitHub"]
+        REPO["«artifact»<br/>repositório labDesenvSoft<br/>Dockerfile · render.yaml · lab04/vercel"]
+    end
+
+    subgraph MAILN["«node» (opcional)<br/>Servidor SMTP"]
+        SMTP["«execution environment»<br/>Serviço de e-mail"]
+    end
+
+    NAV -- "HTTPS" --> PROXY
+    PROXY -- "HTTPS (proxy reverso)" --> JAR
+    JAR -- "JDBC / TLS (rede interna)<br/>DB_HOST, DB_USER, DB_PASSWORD" --> SCHEMA
+    JAR -. "SMTP + STARTTLS<br/>SPRING_MAIL_HOST" .-> SMTP
+    REPO -. "deploy automático<br/>(build do Dockerfile)" .-> WS
+    REPO -. "deploy automático" .-> PROXY

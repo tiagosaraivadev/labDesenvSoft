@@ -3,9 +3,14 @@
 Projeto da disciplina **Projeto de Software** (Engenharia de Software — PUC Minas),
 Laboratório 4 (Release 2, continuação do Laboratório 3), Segundo Semestre/2026.
 
-> Entrega atual: **Lab04S01** — Diagramas de Sequência, Diagrama de Visão Geral de
-> Interação, implementação dos casos de uso restantes e correções de regras de negócio
-> identificadas na auditoria (ver [Lab04S01 — o que mudou](#lab04s01--o-que-mudou)).
+> Entrega atual: **Lab04S02** — Diagrama de Implantação e implantação na nuvem (Render + Vercel).
+> Entrega anterior: **Lab04S01** — Diagramas de Sequência, Diagrama de Visão Geral de
+> Interação, casos de uso restantes e correções de regras de negócio
+> (ver [Lab04S01 — o que mudou](#lab04s01--o-que-mudou)).
+>
+> **Aplicação publicada:** _URL do Vercel:_ `https://SEU-PROJETO.vercel.app` · _URL do Render:_
+> `https://moeda-estudantil.onrender.com` (preencher após o deploy; ver
+> [Implantação na nuvem](#implantação-na-nuvem-lab04s02)).
 >
 > Base: o sistema entregue no Lab03S03 (ver `lab03/`). Os modelos do Lab03 (casos de uso,
 > classes, componentes, ER) foram mantidos em `docs/`.
@@ -60,9 +65,21 @@ essas moedas por vantagens (descontos, produtos) oferecidas por empresas parceir
     e os e-mails só saem **após o commit**;
   - a empresa parceira passou a ter **e-mail** (destino do aviso de resgate);
   - **e-mail real via SMTP** (opcional) e tela **Resgates** para a empresa (`/resgates`).
-- **Testes automatizados** (58): crédito semestral, unicidade, campos obrigatórios, custo,
+- **Testes automatizados** (62): crédito semestral, unicidade, campos obrigatórios, custo,
   autorização, exclusão, entradas inválidas, transações/concorrência, e-mail e consulta de
   resgates (`./mvnw.cmd test`).
+
+## Lab04S02 — o que mudou
+
+- **Diagrama de Implantação** (`docs/diagrama-implantacao.png`) e [guia de deploy](#implantação-na-nuvem-lab04s02).
+- **Perfil `prod`** com **PostgreSQL** (H2 continua só no desenvolvimento local), cookie de sessão
+  seguro, console H2 desligado e SQL fora do log.
+- **Dockerfile** (build em duas etapas), **`render.yaml`** (Blueprint: web service + banco) e
+  **`vercel/`** (proxy reverso para o Render).
+- **Teste de integração em PostgreSQL real** (`ProducaoPostgresTest`, banco embutido): esquema
+  gerado, seed, fluxo de moedas/resgate e a corrida de saldo no banco de produção.
+- Redirecionamentos relativos (funcionam atrás de proxy) e senha inicial dos professores
+  configurável (`SEED_PROFESSOR_PASSWORD`).
 
 ## Atores
 
@@ -231,6 +248,53 @@ convenção da UML (nós `ref` + decisões + início/fim).
 
 **Para editar:** os fontes são `docs/*.mmd` (Mermaid); renderize em
 [mermaid.live](https://mermaid.live/) e exporte o PNG por cima do existente.
+
+## Implantação na nuvem (Lab04S02)
+
+![Diagrama de Implantação](docs/diagrama-implantacao.png)
+
+O navegador acessa o **Vercel**, que repassa (rewrite) toda requisição ao **Render**, onde o
+contêiner Docker executa o `moeda-estudantil.jar` (Spring Boot, perfil `prod`) e conversa
+com um **PostgreSQL** gerenciado. O servidor SMTP é opcional. O Vercel não executa Java, por
+isso atua só como porta de entrada; a aplicação e o banco ficam no Render.
+
+### Passo a passo
+
+1. **Render** — *New > Blueprint*, escolha este repositório. O `render.yaml` (raiz) cria o banco
+   `moeda-estudantil-db` e o web service `moeda-estudantil` (Docker, `lab04/app/Dockerfile`) e liga
+   as variáveis de conexão automaticamente. Informe `SEED_PROFESSOR_PASSWORD` (ou deixe vazio:
+   padrão `123456`, só para teste). Aguarde o build; o healthcheck é `/login`.
+2. **Vercel** — *Add New > Project*, importe o repositório com **Root Directory** `lab04/vercel`.
+   Se a URL do Render for diferente de `https://moeda-estudantil.onrender.com`, ajuste o
+   `vercel.json` antes (ver [lab04/vercel/README.md](vercel/README.md)).
+3. Acesse a URL do Vercel e entre com um professor semeado (ver Credenciais de teste).
+4. *(Opcional)* E-mail real: no Render, adicione `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`,
+   `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` e `MAIL_FROM` (sem elas, os e-mails vão para o log).
+
+### Variáveis de ambiente (Render)
+
+| Variável | Origem | Uso |
+| --- | --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `prod` (fixa) | ativa `application-prod.properties` |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | do banco (Blueprint) | conexão JDBC com o PostgreSQL |
+| `PORT` | Render | porta HTTP do Tomcat |
+| `SEED_PROFESSOR_PASSWORD` | você | senha inicial dos professores pré-cadastrados |
+| `SPRING_MAIL_*`, `MAIL_FROM` | você (opcional) | e-mail real via SMTP |
+
+### Limitações do plano gratuito
+
+- O web service **hiberna após ~15 min sem acessos**; a primeira requisição depois disso leva cerca de 1 minuto.
+- O PostgreSQL gratuito do Render **expira após 30 dias** (recriar o banco ou migrar de plano).
+- O esquema é mantido pelo Hibernate (`ddl-auto=update`); para evolução em produção o ideal seria uma
+  ferramenta de migração (Flyway).
+
+### Validação feita localmente
+
+O Docker não está disponível na máquina de desenvolvimento, então a imagem não foi construída
+localmente. Foram validados: o **mesmo comando de build do Dockerfile**
+(`mvnw -Dmaven.test.skip=true package`), o **jar empacotado** com o perfil `prod` (porta via `PORT`,
+cookie `Secure; HttpOnly`, redirect relativo, console H2 desligado) e o **comportamento em PostgreSQL
+real** (`ProducaoPostgresTest`). O deploy no Render e no Vercel depende das contas do grupo.
 
 ## Modelo ER
 

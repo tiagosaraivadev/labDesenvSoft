@@ -6,6 +6,7 @@ import br.puc.moedaestudantil.repository.InstituicaoRepository;
 import br.puc.moedaestudantil.repository.ProfessorRepository;
 import br.puc.moedaestudantil.service.CreditoSemestralService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -23,9 +24,12 @@ public class DataSeeder implements CommandLineRunner {
     private final InstituicaoRepository instituicaoRepository;
     private final ProfessorRepository professorRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String senhaProfessores;
 
     public DataSeeder(InstituicaoRepository instituicaoRepository, ProfessorRepository professorRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder, @Value("${app.seed.senha-professores:123456}") String senhaProfessores) {
+        // variável de ambiente vazia (ex.: não preenchida no painel) cai no padrão de teste
+        this.senhaProfessores = senhaProfessores == null || senhaProfessores.isBlank() ? "123456" : senhaProfessores;
         this.instituicaoRepository = instituicaoRepository;
         this.professorRepository = professorRepository;
         this.passwordEncoder = passwordEncoder;
@@ -50,7 +54,7 @@ public class DataSeeder implements CommandLineRunner {
         Professor milena = new Professor();
         milena.setNome("Milena Menezes Adão");
         milena.setLogin("milena.adao");
-        milena.setSenha(passwordEncoder.encode("123456"));
+        milena.setSenha(passwordEncoder.encode(senhaProfessores));
         milena.setCpf("11111111111");
         milena.setDepartamento("Engenharia de Software");
         milena.setSaldoMoedas(1000);
@@ -61,7 +65,7 @@ public class DataSeeder implements CommandLineRunner {
         Professor carlos = new Professor();
         carlos.setNome("Carlos Andrade");
         carlos.setLogin("carlos.andrade");
-        carlos.setSenha(passwordEncoder.encode("123456"));
+        carlos.setSenha(passwordEncoder.encode(senhaProfessores));
         carlos.setCpf("22222222222");
         carlos.setDepartamento("Ciência da Computação");
         carlos.setSaldoMoedas(1000);
