@@ -38,16 +38,13 @@ public class CreditoSemestralService {
     public void creditarSemestreAtual() {
         String semestre = semestreAtual();
         for (Professor professor : professorRepository.findAll()) {
-            if (semestre.equals(professor.getSemestreUltimoCredito())) {
+            if (professor.jaCreditadoNo(semestre)) {
                 continue;
             }
-            // semestre nulo = professor pré-cadastrado antes deste controle, que já
-            // recebeu as 1.000 moedas iniciais: só registramos o semestre.
-            if (professor.getSemestreUltimoCredito() != null) {
-                professor.receberCreditoSemestral();
-                log.info("Crédito semestral de 1000 moedas para {} (semestre {})", professor.getNome(), semestre);
+            if (professor.creditarSemestre(semestre)) {
+                log.info("Crédito semestral de {} moedas para {} (semestre {})",
+                        Professor.CREDITO_SEMESTRAL, professor.getNome(), semestre);
             }
-            professor.setSemestreUltimoCredito(semestre);
             professorRepository.save(professor);
         }
     }
