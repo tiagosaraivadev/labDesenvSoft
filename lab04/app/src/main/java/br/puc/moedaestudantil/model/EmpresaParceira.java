@@ -4,10 +4,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 
 @Entity
-public class EmpresaParceira {
+public class EmpresaParceira implements Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,6 +20,12 @@ public class EmpresaParceira {
     private String cnpj;
     private String nomeFantasia;
     private String email;
+
+    @Override
+    @Transient
+    public TipoUsuario getTipo() {
+        return TipoUsuario.EMPRESA;
+    }
 
     public boolean autenticar(String senha) {
         return this.senha != null && BCrypt.checkpw(senha, this.senha);
