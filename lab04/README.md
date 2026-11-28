@@ -16,6 +16,17 @@ Laboratório 4 (Release 2, continuação do Laboratório 3), Segundo Semestre/20
 > Base: o sistema entregue no Lab03S03 (ver `lab03/`). Os modelos do Lab03 (casos de uso,
 > classes, componentes, ER) foram mantidos em `docs/`.
 
+## Início rápido (para quem vai avaliar)
+
+| O quê | Como |
+| --- | --- |
+| **Ver rodando (sem instalar nada)** | https://labdesenvsoft-vercel.vercel.app — se demorar ~1 min na primeira vez, é o plano gratuito acordando |
+| **Entrar** | professor `milena.adao` ou `carlos.andrade`, senha `123456`; aluno e empresa se cadastram em `/alunos/novo` e `/empresas-parceiras/novo` |
+| **Rodar localmente** | JDK 17+ e dois comandos — ver [Como executar](#como-executar) (Windows, Linux e macOS) |
+| **Rodar os testes** | `./mvnw test` dentro de `lab04/app` (62 testes; o de PostgreSQL baixa um banco embutido na 1ª vez) |
+| **Diagramas** | pasta [`docs/`](docs): casos de uso, classes, componentes, ER, sequência, visão geral de interação e implantação |
+| **Roteiro de uso** | professor envia moedas a um aluno → aluno resgata uma vantagem cadastrada por uma empresa → empresa confere o cupom em *Resgates* |
+
 ## Sobre o sistema
 
 Sistema para estimular o reconhecimento do mérito estudantil através de uma moeda
@@ -174,8 +185,8 @@ atores. Setas sólidas são associações ator↔caso de uso; setas tracejadas s
   `Resgate` (aluno → vantagem), refletindo o extrato único mencionado no enunciado
   ("transações que realizou").
 - `NotificacaoEmailService` (antes `NotificacaoEmail`) é o serviço que notifica o recebimento
-  de moedas e envia o cupom ao aluno e à empresa; nesta versão o e-mail é **simulado** (log),
-  sem SMTP real. `SaldoInsuficienteException` é lançada quando o saldo não cobre o envio/resgate.
+  de moedas e envia o cupom ao aluno e à empresa; o envio usa **SMTP** quando configurado e, sem SMTP,
+  é **simulado** (registrado no log). `SaldoInsuficienteException` é lançada quando o saldo não cobre o envio/resgate.
 - `Transacao.data` é `LocalDate` e os identificadores são `Long`, como nas entidades JPA.
 - `Instituicao` aparece apenas como dado associado a `Aluno`/`Professor`, sem casos de uso
   de cadastro próprios (ver observação no diagrama de casos de uso).
@@ -201,7 +212,7 @@ para visualizar/exportar o PNG novamente.
   os `Repository` do Spring Data JPA (DAO) sobre o banco H2.
 - `MoedaService` e `ResgateService` concentram as regras de saldo e de resgate;
   `NotificacaoEmailService` é reutilizado pelos dois fluxos e registra o e-mail em log
-  (envio simulado, sem SMTP).
+  (SMTP opcional; sem ele, o e-mail é simulado em log).
 - A autenticação é feita por `AuthInterceptor` + `AuthService` (sessão HTTP).
 
 **Para editar este diagrama:** mesmo fluxo dos diagramas anteriores — o fonte é
@@ -330,9 +341,10 @@ Projeto Java com **Spring Boot** em [app/](app/), usando:
   [AlunoRepository](app/src/main/java/br/puc/moedaestudantil/repository/AlunoRepository.java)),
   que estendem `JpaRepository` — o Spring Data gera a implementação do acesso a dados em
   tempo de execução.
-- **Banco de dados**: H2 em arquivo (`app/data/moedaestudantil`), a opção mais simples para
-  rodar sem precisar instalar/configurar um servidor de banco separado. O console web do H2
-  (`/h2-console`) fica habilitado para inspecionar as tabelas durante a apresentação.
+- **Banco de dados**: em desenvolvimento, **H2 em arquivo** (`app/data/moedaestudantil`), a opção mais
+  simples para rodar sem instalar um servidor de banco (o console web `/h2-console` fica habilitado
+  para inspecionar as tabelas). Em **produção** (perfil `prod`, Render), **PostgreSQL**; o mesmo
+  código roda nos dois, e há um teste de integração em PostgreSQL real.
 - **Arquitetura MVC**: `Controller` (Spring MVC) → `Service` (regra de negócio) →
   `Repository` (DAO/ORM) → banco; a View é renderizada em **Thymeleaf**, no próprio
   Spring Boot (sem front-end separado nesta sprint).
@@ -432,13 +444,24 @@ Alunos e Empresas Parceiras se cadastram pela própria tela de login (`/alunos/n
 
 ## Como executar
 
-Pré-requisito: JDK 17+ instalado (`JAVA_HOME` configurado). O Maven é baixado
-automaticamente pelo Maven Wrapper, não precisa instalar nada além do JDK.
+Pré-requisito: **JDK 17 ou superior** instalado (`java -version`; no Windows, com `JAVA_HOME`
+configurado). O Maven é baixado automaticamente pelo Maven Wrapper, não precisa instalar nada além
+do JDK. Porta usada: **8080**.
 
 ```powershell
+# Windows (PowerShell)
 cd lab04/app
-.\mvnw.cmd spring-boot:run
+.mvnw.cmd spring-boot:run
 ```
+
+```bash
+# Linux / macOS
+cd lab04/app
+./mvnw spring-boot:run
+```
+
+Para rodar os testes: `./mvnw test` (ou `.mvnw.cmd test`). Os dados locais ficam em `app/data/`
+(apague a pasta para recomeçar do zero; os professores e instituições são recriados na subida).
 
 Depois, acesse http://localhost:8080/ — redireciona pra `/login` se ninguém estiver
 autenticado. A partir daí:
