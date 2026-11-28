@@ -8,9 +8,9 @@ Laboratório 4 (Release 2, continuação do Laboratório 3), Segundo Semestre/20
 > Interação, casos de uso restantes e correções de regras de negócio
 > (ver [Lab04S01 — o que mudou](#lab04s01--o-que-mudou)).
 >
-> **Aplicação publicada:** Render (aplicação + banco, em funcionamento):
-> https://moeda-estudantil-er6s.onrender.com · Vercel (porta de entrada): _a preencher após o deploy do
-> Vercel_. Ver [Implantação na nuvem](#implantação-na-nuvem-lab04s02). O plano gratuito hiberna: a
+> **Aplicação publicada:** https://labdesenvsoft-vercel.vercel.app (Vercel, porta de entrada) →
+> https://moeda-estudantil-er6s.onrender.com (Render, aplicação + PostgreSQL). Ver
+> [Implantação na nuvem](#implantação-na-nuvem-lab04s02). O plano gratuito do Render hiberna: a
 > primeira requisição após alguns minutos parado pode levar cerca de 1 minuto.
 >
 > Base: o sistema entregue no Lab03S03 (ver `lab03/`). Os modelos do Lab03 (casos de uso,

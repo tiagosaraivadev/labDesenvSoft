@@ -29,7 +29,7 @@ vantagens oferecidas por empresas parceiras, com notificação por e-mail e cupo
   visão geral de interação e implantação (em [`lab04/docs`](lab04/docs)).
 - **Testes:** 62 testes automatizados, incluindo um em PostgreSQL real.
 - **Execução local:** `cd lab04/app` e `.\mvnw.cmd spring-boot:run` (só precisa de JDK 17+).
-- **Nuvem:** Render (aplicação + PostgreSQL) com Vercel como porta de entrada — ver
+- **Nuvem:** https://labdesenvsoft-vercel.vercel.app (Vercel → Render, aplicação + PostgreSQL) — ver
   [Implantação na nuvem](lab04/README.md#implantação-na-nuvem-lab04s02).
 
 ## Histórico das entregas (branches)
