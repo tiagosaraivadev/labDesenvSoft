@@ -3,10 +3,9 @@ package br.puc.moedaestudantil.service;
 import br.puc.moedaestudantil.model.Aluno;
 import br.puc.moedaestudantil.model.CadastroInvalidoException;
 import br.puc.moedaestudantil.model.EmpresaParceira;
-import br.puc.moedaestudantil.model.Professor;
+import br.puc.moedaestudantil.model.TipoUsuario;
 import br.puc.moedaestudantil.repository.AlunoRepository;
 import br.puc.moedaestudantil.repository.EmpresaParceiraRepository;
-import br.puc.moedaestudantil.repository.ProfessorRepository;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
@@ -20,18 +19,18 @@ import org.springframework.stereotype.Service;
 public class UnicidadeCadastroService {
 
     private final AlunoRepository alunoRepository;
-    private final ProfessorRepository professorRepository;
     private final EmpresaParceiraRepository empresaParceiraRepository;
+    private final LocalizadorDeUsuarios localizador;
 
-    public UnicidadeCadastroService(AlunoRepository alunoRepository, ProfessorRepository professorRepository,
-            EmpresaParceiraRepository empresaParceiraRepository) {
+    public UnicidadeCadastroService(AlunoRepository alunoRepository,
+            EmpresaParceiraRepository empresaParceiraRepository, LocalizadorDeUsuarios localizador) {
         this.alunoRepository = alunoRepository;
-        this.professorRepository = professorRepository;
         this.empresaParceiraRepository = empresaParceiraRepository;
+        this.localizador = localizador;
     }
 
     public void validarAluno(Aluno aluno, Long idAtual) {
-        validarLogin(aluno.getLogin(), idAtual, null, null);
+        validarLogin(aluno.getLogin(), TipoUsuario.ALUNO, idAtual);
         preenchido(aluno.getCpf(), () -> alunoRepository.findByCpf(aluno.getCpf())).filter(a -> !a.getId().equals(idAtual)).ifPresent(a -> {
             throw new CadastroInvalidoException("Já existe um aluno cadastrado com este CPF.");
         });
@@ -41,7 +40,7 @@ public class UnicidadeCadastroService {
     }
 
     public void validarEmpresa(EmpresaParceira empresa, Long idAtual) {
-        validarLogin(empresa.getLogin(), null, null, idAtual);
+        validarLogin(empresa.getLogin(), TipoUsuario.EMPRESA, idAtual);
         preenchido(empresa.getCnpj(), () -> empresaParceiraRepository.findByCnpj(empresa.getCnpj()))
                 .filter(e -> !e.getId().equals(idAtual)).ifPresent(e -> {
                     throw new CadastroInvalidoException("Já existe uma empresa parceira cadastrada com este CNPJ.");
@@ -53,17 +52,13 @@ public class UnicidadeCadastroService {
         return valor == null || valor.isBlank() ? Optional.empty() : busca.get();
     }
 
-    private void validarLogin(String login, Long alunoAtual, Long professorAtual, Long empresaAtual) {
+    // Em edição, o próprio registro (mesmo tipo e mesmo id) não conta como repetido.
+    private void validarLogin(String login, TipoUsuario tipoAtual, Long idAtual) {
         if (login == null || login.isBlank()) {
             return;
         }
-        Optional<Aluno> aluno = alunoRepository.findByLogin(login);
-        Optional<Professor> professor = professorRepository.findByLogin(login);
-        Optional<EmpresaParceira> empresa = empresaParceiraRepository.findByLogin(login);
-
-        boolean emUso = aluno.filter(a -> !a.getId().equals(alunoAtual)).isPresent()
-                || professor.filter(p -> !p.getId().equals(professorAtual)).isPresent()
-                || empresa.filter(e -> !e.getId().equals(empresaAtual)).isPresent();
+        boolean emUso = localizador.porLogin(login)
+                .anyMatch(u -> u.getTipo() != tipoAtual || !u.getId().equals(idAtual));
         if (emUso) {
             throw new CadastroInvalidoException("Este login já está em uso. Escolha outro.");
         }

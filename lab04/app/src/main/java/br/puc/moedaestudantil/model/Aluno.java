@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Version;
@@ -14,7 +15,7 @@ import java.util.UUID;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 
 @Entity
-public class Aluno {
+public class Aluno implements Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,6 +40,12 @@ public class Aluno {
     @ManyToOne
     @JoinColumn(name = "instituicao_id")
     private Instituicao instituicao;
+
+    @Override
+    @Transient
+    public TipoUsuario getTipo() {
+        return TipoUsuario.ALUNO;
+    }
 
     public boolean autenticar(String senha) {
         return this.senha != null && BCrypt.checkpw(senha, this.senha);
