@@ -8,9 +8,10 @@ Laboratório 4 (Release 2, continuação do Laboratório 3), Segundo Semestre/20
 > Interação, casos de uso restantes e correções de regras de negócio
 > (ver [Lab04S01 — o que mudou](#lab04s01--o-que-mudou)).
 >
-> **Aplicação publicada:** _URL do Vercel:_ `https://SEU-PROJETO.vercel.app` · _URL do Render:_
-> `https://moeda-estudantil.onrender.com` (preencher após o deploy; ver
-> [Implantação na nuvem](#implantação-na-nuvem-lab04s02)).
+> **Aplicação publicada:** Render (aplicação + banco, em funcionamento):
+> https://moeda-estudantil-er6s.onrender.com · Vercel (porta de entrada): _a preencher após o deploy do
+> Vercel_. Ver [Implantação na nuvem](#implantação-na-nuvem-lab04s02). O plano gratuito hiberna: a
+> primeira requisição após alguns minutos parado pode levar cerca de 1 minuto.
 >
 > Base: o sistema entregue no Lab03S03 (ver `lab03/`). Os modelos do Lab03 (casos de uso,
 > classes, componentes, ER) foram mantidos em `docs/`.
@@ -265,8 +266,8 @@ isso atua só como porta de entrada; a aplicação e o banco ficam no Render.
    as variáveis de conexão automaticamente. Informe `SEED_PROFESSOR_PASSWORD` (ou deixe vazio:
    padrão `123456`, só para teste). Aguarde o build; o healthcheck é `/login`.
 2. **Vercel** — *Add New > Project*, importe o repositório com **Root Directory** `lab04/vercel`.
-   Se a URL do Render for diferente de `https://moeda-estudantil.onrender.com`, ajuste o
-   `vercel.json` antes (ver [lab04/vercel/README.md](vercel/README.md)).
+   O `vercel.json` já aponta para o serviço no Render (`https://moeda-estudantil-er6s.onrender.com`);
+   se o serviço for recriado com outra URL, atualize-o (ver [lab04/vercel/README.md](vercel/README.md)).
 3. Acesse a URL do Vercel e entre com um professor semeado (ver Credenciais de teste).
 4. *(Opcional)* E-mail real: no Render, adicione `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`,
    `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` e `MAIL_FROM` (sem elas, os e-mails vão para o log).

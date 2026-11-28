@@ -6,7 +6,7 @@ roda. O navegador só enxerga o domínio do Vercel.
 
 1. No Vercel: **Add New > Project**, importe o repositório e defina **Root Directory** como
    `lab04/vercel` (Framework Preset: *Other*).
-2. Edite `vercel.json` e troque `https://moeda-estudantil.onrender.com` pela URL real do
-   serviço no Render (se o nome do serviço no Render for outro).
+2. O `vercel.json` já aponta para `https://moeda-estudantil-er6s.onrender.com`. Se o serviço no Render
+   for recriado com outra URL, atualize o campo `destination` antes do deploy.
 3. Faça o deploy. Cookies de sessão e redirecionamentos passam normalmente pelo proxy
    (a aplicação usa redirecionamentos relativos).
