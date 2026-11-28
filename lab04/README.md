@@ -22,7 +22,7 @@ Laboratório 4 (Release 2, continuação do Laboratório 3), Segundo Semestre/20
 | --- | --- |
 | **Ver rodando (sem instalar nada)** | https://labdesenvsoft-vercel.vercel.app — se demorar ~1 min na primeira vez, é o plano gratuito acordando |
 | **Entrar** | professor `milena.adao` ou `carlos.andrade`, senha `123456`; aluno e empresa se cadastram em `/alunos/novo` e `/empresas-parceiras/novo` |
-| **Rodar localmente** | JDK 17+ e dois comandos — ver [Como executar](#como-executar) (Windows, Linux e macOS) |
+| **Rodar localmente** | JDK 17+, depois `cd lab04/app` e `./mvnw spring-boot:run` (Windows: `.\mvnw.cmd spring-boot:run`); abrir http://localhost:8080 — passo a passo completo no [README da raiz](../README.md#como-rodar-o-projeto-passo-a-passo) e em [Como executar](#como-executar) |
 | **Rodar os testes** | `./mvnw test` dentro de `lab04/app` (62 testes; o de PostgreSQL baixa um banco embutido na 1ª vez) |
 | **Diagramas** | pasta [`docs/`](docs): casos de uso, classes, componentes, ER, sequência, visão geral de interação e implantação |
 | **Roteiro de uso** | professor envia moedas a um aluno → aluno resgata uma vantagem cadastrada por uma empresa → empresa confere o cupom em *Resgates* |
@@ -451,7 +451,7 @@ do JDK. Porta usada: **8080**.
 ```powershell
 # Windows (PowerShell)
 cd lab04/app
-.mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
 ```bash
@@ -460,7 +460,7 @@ cd lab04/app
 ./mvnw spring-boot:run
 ```
 
-Para rodar os testes: `./mvnw test` (ou `.mvnw.cmd test`). Os dados locais ficam em `app/data/`
+Para rodar os testes: `./mvnw test` (ou `.\mvnw.cmd test`). Os dados locais ficam em `app/data/`
 (apague a pasta para recomeçar do zero; os professores e instituições são recriados na subida).
 
 Depois, acesse http://localhost:8080/ — redireciona pra `/login` se ninguém estiver
