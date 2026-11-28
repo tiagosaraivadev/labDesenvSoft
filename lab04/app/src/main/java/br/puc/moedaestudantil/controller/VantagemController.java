@@ -7,7 +7,7 @@ import br.puc.moedaestudantil.model.OperacaoNaoPermitidaException;
 import br.puc.moedaestudantil.model.RecursoNaoEncontradoException;
 import br.puc.moedaestudantil.model.SaldoInsuficienteException;
 import br.puc.moedaestudantil.model.Vantagem;
-import br.puc.moedaestudantil.repository.EmpresaParceiraRepository;
+import br.puc.moedaestudantil.service.EmpresaParceiraService;
 import br.puc.moedaestudantil.service.ResgateService;
 import br.puc.moedaestudantil.service.VantagemService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,13 +24,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class VantagemController {
 
     private final VantagemService vantagemService;
-    private final EmpresaParceiraRepository empresaParceiraRepository;
+    private final EmpresaParceiraService empresaParceiraService;
     private final ResgateService resgateService;
 
-    public VantagemController(VantagemService vantagemService, EmpresaParceiraRepository empresaParceiraRepository,
+    public VantagemController(VantagemService vantagemService, EmpresaParceiraService empresaParceiraService,
             ResgateService resgateService) {
         this.vantagemService = vantagemService;
-        this.empresaParceiraRepository = empresaParceiraRepository;
+        this.empresaParceiraService = empresaParceiraService;
         this.resgateService = resgateService;
     }
 
@@ -134,7 +134,7 @@ public class VantagemController {
         if (!Sessao.TIPO_EMPRESA.equals(Sessao.getTipo(session))) {
             return null;
         }
-        return empresaParceiraRepository.findById(Sessao.getId(session)).orElse(null);
+        return empresaParceiraService.buscarPorId(Sessao.getId(session));
     }
 
     private boolean pertenceAoLogado(Vantagem vantagem, HttpServletRequest request) {

@@ -4,8 +4,8 @@ import br.puc.moedaestudantil.auth.Sessao;
 import br.puc.moedaestudantil.model.Aluno;
 import br.puc.moedaestudantil.model.CadastroInvalidoException;
 import br.puc.moedaestudantil.model.OperacaoNaoPermitidaException;
-import br.puc.moedaestudantil.repository.InstituicaoRepository;
 import br.puc.moedaestudantil.service.AlunoService;
+import br.puc.moedaestudantil.service.InstituicaoService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.springframework.stereotype.Controller;
@@ -27,11 +27,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AlunoController {
 
     private final AlunoService alunoService;
-    private final InstituicaoRepository instituicaoRepository;
+    private final InstituicaoService instituicaoService;
 
-    public AlunoController(AlunoService alunoService, InstituicaoRepository instituicaoRepository) {
+    public AlunoController(AlunoService alunoService, InstituicaoService instituicaoService) {
         this.alunoService = alunoService;
-        this.instituicaoRepository = instituicaoRepository;
+        this.instituicaoService = instituicaoService;
     }
 
     @GetMapping
@@ -53,7 +53,7 @@ public class AlunoController {
     @GetMapping("/novo")
     public String novoFormulario(Model model) {
         model.addAttribute("aluno", new Aluno());
-        model.addAttribute("instituicoes", instituicaoRepository.findAll());
+        model.addAttribute("instituicoes", instituicaoService.listarTodas());
         return "alunos/form";
     }
 
@@ -62,7 +62,7 @@ public class AlunoController {
     public String cadastrar(@ModelAttribute Aluno aluno, @RequestParam(required = false) Long instituicaoId,
             Model model) {
         if (instituicaoId != null) {
-            aluno.setInstituicao(instituicaoRepository.findById(instituicaoId).orElse(null));
+            aluno.setInstituicao(instituicaoService.buscarPorId(instituicaoId));
         }
         try {
             alunoService.cadastrar(aluno);
@@ -78,7 +78,7 @@ public class AlunoController {
             return "redirect:/alunos";
         }
         model.addAttribute("aluno", alunoService.buscarPorId(id));
-        model.addAttribute("instituicoes", instituicaoRepository.findAll());
+        model.addAttribute("instituicoes", instituicaoService.listarTodas());
         return "alunos/form";
     }
 
@@ -89,7 +89,7 @@ public class AlunoController {
             return "redirect:/alunos";
         }
         if (instituicaoId != null) {
-            aluno.setInstituicao(instituicaoRepository.findById(instituicaoId).orElse(null));
+            aluno.setInstituicao(instituicaoService.buscarPorId(instituicaoId));
         }
         try {
             alunoService.atualizar(id, aluno);
@@ -122,7 +122,7 @@ public class AlunoController {
 
     private String formularioComErro(Aluno aluno, CadastroInvalidoException e, Model model) {
         model.addAttribute("aluno", aluno);
-        model.addAttribute("instituicoes", instituicaoRepository.findAll());
+        model.addAttribute("instituicoes", instituicaoService.listarTodas());
         model.addAttribute("erro", e.getMessage());
         return "alunos/form";
     }
