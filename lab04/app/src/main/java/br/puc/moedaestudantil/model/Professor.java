@@ -53,7 +53,7 @@ public class Professor {
             throw new SaldoInsuficienteException("Saldo de moedas insuficiente para este envio.");
         }
         this.saldoMoedas -= quantidade;
-        aluno.setSaldoMoedas(aluno.getSaldoMoedas() + quantidade);
+        aluno.receberMoedas(quantidade);
 
         EnvioMoeda envio = new EnvioMoeda();
         envio.setProfessor(this);
@@ -73,8 +73,29 @@ public class Professor {
         return List.of();
     }
 
+    public static final int CREDITO_SEMESTRAL = 1000;
+
     public void receberCreditoSemestral() {
-        this.saldoMoedas += 1000;
+        this.saldoMoedas += CREDITO_SEMESTRAL;
+    }
+
+    public boolean jaCreditadoNo(String semestre) {
+        return semestre.equals(this.semestreUltimoCredito);
+    }
+
+    /**
+     * Registra o semestre e aplica o crédito. Professor sem semestre registrado é o
+     * pré-cadastrado que já recebeu as moedas iniciais: só o semestre é anotado.
+     *
+     * @return true se as moedas foram creditadas
+     */
+    public boolean creditarSemestre(String semestre) {
+        boolean creditar = this.semestreUltimoCredito != null && !jaCreditadoNo(semestre);
+        if (creditar) {
+            receberCreditoSemestral();
+        }
+        this.semestreUltimoCredito = semestre;
+        return creditar;
     }
 
     public Long getId() {

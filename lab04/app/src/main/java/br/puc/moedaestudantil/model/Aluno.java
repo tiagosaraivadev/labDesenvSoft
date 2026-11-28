@@ -53,6 +53,11 @@ public class Aluno {
         return List.of();
     }
 
+    /** Soma ao saldo as moedas recebidas de um professor. */
+    public void receberMoedas(int quantidade) {
+        this.saldoMoedas += quantidade;
+    }
+
     public Resgate resgatarVantagem(Vantagem vantagem) {
         if (vantagem.getCustoEmMoedas() <= 0) {
             throw new IllegalArgumentException("Esta vantagem possui um custo inválido e não pode ser resgatada.");
