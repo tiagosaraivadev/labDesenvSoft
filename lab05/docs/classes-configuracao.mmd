@@ -1,0 +1,38 @@
+classDiagram
+    direction LR
+    class ConfiguracaoSistema {
+        <<singleton>>
+        -moedasPorSemestre: int
+        -validadeCupomDias: int
+        -custoMaximoVantagem: int
+        -limiteMoedasPorEnvio: int
+        +getMoedasPorSemestre() int
+        +getValidadeCupomDias() int
+        +getCustoMaximoVantagem() int
+        +getLimiteMoedasPorEnvio() int
+        +atualizar(novos: ParametrosSistema, perfil: String) void
+    }
+    class ParametrosSistema {
+        <<entity>>
+        -id: Long
+        -moedasPorSemestre: int
+        -validadeCupomDias: int
+        -custoMaximoVantagem: int
+        -limiteMoedasPorEnvio: int
+    }
+    class ParametrosSistemaRepository {
+        <<repository>>
+    }
+    class ConfiguracaoController
+    class CreditoSemestralService
+    class ResgateService
+    class VantagemService
+    class MoedaService
+
+    ConfiguracaoController --> ConfiguracaoSistema : consulta e atualiza
+    ConfiguracaoSistema --> ParametrosSistemaRepository : carrega e grava
+    ParametrosSistemaRepository ..> ParametrosSistema
+    CreditoSemestralService --> ConfiguracaoSistema : moedas por semestre
+    ResgateService --> ConfiguracaoSistema : validade do cupom
+    VantagemService --> ConfiguracaoSistema : custo máximo
+    MoedaService --> ConfiguracaoSistema : limite por envio

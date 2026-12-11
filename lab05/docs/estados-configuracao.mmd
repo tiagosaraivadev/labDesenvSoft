@@ -1,0 +1,13 @@
+stateDiagram-v2
+    direction LR
+    state "Não carregada" as NaoCarregada
+    state "Em vigor" as EmVigor
+    state "Em validação" as EmValidacao
+
+    [*] --> NaoCarregada : aplicação inicia
+    NaoCarregada --> EmVigor : primeiro acesso / lê valores do banco (ou valores padrão) e cria a instância única
+    EmVigor --> EmVigor : módulo consulta parâmetro / devolve o valor atual
+    EmVigor --> EmValidacao : administrador solicita alteração
+    EmValidacao --> EmVigor : [valores válidos e perfil ADMIN] / grava no banco e passa a valer para todos os módulos
+    EmValidacao --> EmVigor : [valor inválido ou sem permissão] / rejeita e mantém os valores anteriores
+    EmVigor --> [*] : aplicação encerra

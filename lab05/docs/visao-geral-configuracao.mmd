@@ -1,0 +1,22 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 38}} }%%
+flowchart TD
+    ini((" ")) --> a1["Administrador: abre a tela Configurações"]
+    a1 --> d1{{"ConfiguracaoController: usuário é ADMIN?"}}
+    d1 -- "não" --> x1["Acesso negado; volta para a tela inicial"]
+    d1 -- "sim" --> g1["ConfiguracaoSistema (instância única): devolve os valores atuais"]
+    g1 --> a2["Administrador: altera os valores e salva"]
+    a2 --> d2{{"ConfiguracaoSistema: valores válidos?<br/>(moedas > 0, validade ≥ 1 dia, limites > 0)"}}
+    d2 -- "não" --> x2["Rejeita; mantém os valores anteriores e mostra o erro"]
+    d2 -- "sim" --> g2["ParametrosSistemaRepository: grava no banco"]
+    g2 --> g3["ConfiguracaoSistema: atualiza a instância única"]
+    g3 --> m0["Módulos passam a ler os novos valores:<br/>CreditoSemestralService (moedas por semestre),<br/>ResgateService (validade do cupom),<br/>VantagemService e MoedaService (limites)"]
+    x1 --> fim((("fim")))
+    x2 --> fim
+    m0 --> fim
+
+    classDef admin fill:#e3f2fd,stroke:#1565c0
+    classDef sistema fill:#ede7f6,stroke:#5e35b1
+    classDef modulo fill:#e8f5e9,stroke:#2e7d32
+    class a1,a2 admin
+    class d1,x1,g1,d2,x2,g2,g3 sistema
+    class m0 modulo

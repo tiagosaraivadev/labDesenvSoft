@@ -1,0 +1,22 @@
+stateDiagram-v2
+    direction LR
+    state "Solicitado" as Solicitado
+    state "Aguardando utilização" as Aguardando
+    state "Confirmado" as Confirmado
+    state "Cancelado" as Cancelado
+    state "Expirado" as Expirado
+
+    [*] --> Solicitado : aluno resgata vantagem
+    Solicitado --> Aguardando : [saldo suficiente] / debita moedas, gera código, define validade, envia e-mail
+    Solicitado --> Cancelado : [saldo insuficiente ou vantagem indisponível] / informa o aluno
+    Aguardando --> Confirmado : empresa confirma código [dentro da validade] / registra data de uso
+    Aguardando --> Cancelado : aluno cancela / devolve moedas ao aluno
+    Aguardando --> Expirado : verificação diária [hoje > data de validade] / avisa aluno por e-mail
+    Confirmado --> [*]
+    Cancelado --> [*]
+    Expirado --> [*]
+
+    note right of Confirmado
+        Estados finais: nenhuma transição volta
+        (ex.: Confirmado não retorna a Solicitado)
+    end note

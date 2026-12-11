@@ -67,6 +67,7 @@ mostrar `Started MoedaEstudantilApplication`. Deixe esse terminal aberto.
 | [`lab02/`](lab02) | Laboratório 2 | Modelagem inicial (casos de uso e classes) | UML / Mermaid |
 | [`lab03/`](lab03) | Laboratório 3 | **Sistema de Moeda Estudantil** — versão da Release 1 | Java 17, Spring Boot, Thymeleaf, JPA, H2 |
 | [`lab04/`](lab04) | Laboratório 4 | **Sistema de Moeda Estudantil** — Release 2 (versão mais recente) | + PostgreSQL, Docker, Render, Vercel |
+| [`lab05/`](lab05) | Laboratório 5 | **Sistema de Moeda Estudantil**: Release 3 (padrões de projeto; em andamento) | Singleton, State, GRASP |
 
 > O sistema que deve ser avaliado é o de **[`lab04/`](lab04)** (contém tudo o que o `lab03/` tem,
 > mais as correções, diagramas de sequência/implantação e o deploy). Comece pelo
@@ -98,6 +99,7 @@ A `master` é o estado final. O histórico de cada sprint continua disponível n
 | Lab 2 | `lab/02/s01` · `lab/02/s02` |
 | Lab 3 | `lab/03/s01` · `lab/03/s02` · `lab/03/s03` |
 | Lab 4 | `lab/04/s01` · `lab/04/s02` |
+| Lab 5 | `lab/05/s01` |
 
 ## Outros arquivos da raiz
 

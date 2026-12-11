@@ -1,0 +1,33 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 38}} }%%
+flowchart TD
+    ini((" ")) --> a1["Aluno: escolhe vantagem e clica em Resgatar"]
+    a1 --> s1["ResgateService: cria o resgate no estado <b>Solicitado</b>"]
+    s1 --> d1{{"Saldo suficiente e vantagem ativa?"}}
+    d1 -- "não" --> c0["Resgate: estado <b>Cancelado</b>; aluno vê a mensagem de erro"]
+    d1 -- "sim" --> s2["ResgateService: debita moedas, gera código e calcula validade<br/>(hoje + prazo lido da ConfiguracaoSistema)"]
+    s2 --> s3["Resgate: estado <b>Aguardando utilização</b>"]
+    s3 --> e0["NotificacaoEmailService: envia cupom ao aluno e aviso à empresa"]
+    e0 --> d2{{"Próximo evento"}}
+    d2 -- "empresa informa o código" --> p1["Empresa: confirma o cupom na troca presencial"]
+    d2 -- "aluno desiste" --> p2["Aluno: solicita cancelamento"]
+    d2 -- "prazo vence" --> p3["Agendador diário: encontra cupom vencido"]
+    p1 --> d3{{"Resgate: o estado atual permite a ação?"}}
+    p2 --> d3
+    d3 -- "não (ex.: já Confirmado, Expirado ou Cancelado)" --> x1["Erro: transição não permitida; nada muda"]
+    d3 -- "sim, confirmação dentro da validade" --> f1["Resgate: estado <b>Confirmado</b>; registra data de uso"]
+    d3 -- "sim, cancelamento" --> f2["Resgate: estado <b>Cancelado</b>; devolve moedas ao aluno"]
+    p3 --> f3["Resgate: estado <b>Expirado</b>; avisa o aluno por e-mail"]
+    c0 --> fim((("fim")))
+    x1 --> fim
+    f1 --> fim
+    f2 --> fim
+    f3 --> fim
+
+    classDef aluno fill:#e3f2fd,stroke:#1565c0
+    classDef empresa fill:#fff3e0,stroke:#ef6c00
+    classDef sistema fill:#ede7f6,stroke:#5e35b1
+    classDef agendador fill:#e8f5e9,stroke:#2e7d32
+    class a1,p2 aluno
+    class p1 empresa
+    class s1,s2,s3,e0,c0,x1,f1,f2,f3 sistema
+    class p3 agendador

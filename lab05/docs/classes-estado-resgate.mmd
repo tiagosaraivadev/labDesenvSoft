@@ -1,0 +1,33 @@
+classDiagram
+    direction LR
+    class Resgate {
+        -codigoCupom: String
+        -dataValidade: LocalDate
+        -estado: EstadoResgate
+        +confirmar(hoje: LocalDate) void
+        +cancelar() void
+        +expirar(hoje: LocalDate) void
+        ~mudarPara(novo: EstadoResgate) void
+    }
+    class EstadoResgate {
+        <<interface>>
+        +confirmar(r: Resgate, hoje: LocalDate) void
+        +cancelar(r: Resgate) void
+        +expirar(r: Resgate, hoje: LocalDate) void
+        +nome() String
+    }
+    class Solicitado
+    class AguardandoUtilizacao
+    class Confirmado
+    class Cancelado
+    class Expirado
+    class TransicaoInvalidaException {
+        <<exception>>
+    }
+    Resgate o--> "1" EstadoResgate : estado atual
+    EstadoResgate <|.. Solicitado
+    EstadoResgate <|.. AguardandoUtilizacao
+    EstadoResgate <|.. Confirmado
+    EstadoResgate <|.. Cancelado
+    EstadoResgate <|.. Expirado
+    EstadoResgate ..> TransicaoInvalidaException : lança em ação não permitida
